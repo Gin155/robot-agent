@@ -1,0 +1,3 @@
+git add .
+git commit -m "添加 README 和 .gitignore"
+git push
