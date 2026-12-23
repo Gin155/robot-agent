@@ -25,8 +25,15 @@ def calculate_distance(name):
     d = math.dist(ROBOT_POS, obj["pos"])
     return f"机器人到{name}的直线距离约{d:.1f}米"
 
+def search_knowledge(query):
+    with open("knowledge.txt", encoding="utf-8") as f:
+        lines = [l.strip() for l in f if l.strip()]
+    hits = [l for l in lines if any(k in l for k in query)]
+    return "\n".join(hits) if hits else "知识库中没有相关规范"
+
 TOOLS_IMPL = {"get_object_location": get_object_location,
-              "calculate_distance": calculate_distance}
+              "calculate_distance": calculate_distance,
+              "search_knowledge": search_knowledge}
 
 tools = [
     {"type": "function", "function": {
@@ -39,11 +46,16 @@ tools = [
         "parameters": {"type": "object",
                        "properties": {"name": {"type": "string"}},
                        "required": ["name"]}}},
+    {"type": "function", "function": {
+        "name": "search_knowledge", "description": "检索机器人操作规范知识库",
+        "parameters": {"type": "object",
+                       "properties": {"query": {"type": "string", "description": "检索关键词"}},
+                       "required": ["query"]}}},
 ]
 
 def run_agent(instruction):
     messages = [
-        {"role": "system", "content": "你是机器人任务规划助手。先用工具查物体位置和距离，再输出编号的动作步骤。"},
+        {"role": "system", "content": "你是机器人任务规划助手。先用工具查物体位置和距离，涉及安全规范时检索知识库，再输出编号的动作步骤。"},
         {"role": "user", "content": instruction},
     ]
     for _ in range(5):  # 最多循环 5 轮，防止死循环
